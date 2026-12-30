@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "balkhim"
+version = "0.1.0"
+description = "Draft an AI use disclosure from Claude Code session records instead of from memory."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Hyeon-Joong Kim" }]
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["ai-disclosure", "claude-code", "research-integrity", "icmje", "provenance"]
+classifiers = ["Intended Audience :: Science/Research", "Intended Audience :: Developers", "Programming Language :: Python :: 3", "Topic :: Scientific/Engineering"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-xdist>=3"]
+
+[project.scripts]
+balkhim = "balkhim.cli:main"
+
+[project.urls]
+Source = "https://github.com/hyeonjoong/balkhim"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "docs", "README.md", "README.ko.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 200
+lint.select = ["E", "F", "I", "B", "UP", "W"]
