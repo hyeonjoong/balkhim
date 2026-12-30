@@ -13,7 +13,10 @@ from datetime import UTC, datetime
 from functools import cached_property
 from pathlib import Path
 
-from .shell import heredocs
+from .shell import heredocs, left_running
+
+ENDED = re.compile(r"<tool-use-id>([\w-]+)</tool-use-id>.*?<status>\w+</status>", re.S)
+FOREVER = datetime.max.replace(tzinfo=UTC)
 
 
 @dataclass
@@ -116,7 +119,7 @@ def _rows(file: Path, counts: Counter) -> Iterator[dict]:
     try:
         with file.open(encoding="utf-8", errors="replace") as f:
             for line in f:
-                if not line.strip() or ('"user"' not in line and '"assistant"' not in line and line.rstrip().endswith("}")):
+                if not line.strip() or ('"user"' not in line and '"assistant"' not in line and "<task-notification>" not in line and line.rstrip().endswith("}")):
                     continue  # other kinds of records say nothing about use
                 try:
                     d = json.loads(line)
@@ -166,6 +169,8 @@ def read(store: Path, project: Project, everywhere: bool = False) -> Record:
     finished: set[str] = set()
     unfinished: set[str] = set()
     seen_messages: set[str] = set()
+    ended: dict[str, datetime] = {}  # background commands and tasks, by call and by task
+    lasting: list[tuple[Event, str, str]] = []
     outside = 0
     for file in session_files(store, project, everywhere):
         counts["session files"] += 1
@@ -173,6 +178,11 @@ def read(store: Path, project: Project, everywhere: bool = False) -> Record:
         ours: bool | None = None
         for d in _rows(file, counts):
             kind, message = d.get("type"), d.get("message")
+            typed = message.get("content") if kind == "user" and isinstance(message, dict) else None
+            told = json.dumps(d) if kind in ("queue-operation", "attachment") else typed if isinstance(typed, str) else ""
+            if "<task-notification>" in told and (at := _time(d.get("timestamp"))):
+                for m in ENDED.finditer(told):
+                    ended[m[1]] = min(at, ended.get(m[1], at))
             if kind not in ("assistant", "user") or not isinstance(message, dict):
                 continue
             at = _time(d.get("timestamp"))
@@ -207,14 +217,20 @@ def read(store: Path, project: Project, everywhere: bool = False) -> Record:
                 if call is None:
                     continue
                 finished.add(str(x.get("tool_use_id")))
-                result = d.get("toolUseResult")
-                made, elsewhere = _finish(call, x, result if isinstance(result, dict) else {}, project, here)
+                result = d.get("toolUseResult") if isinstance(d.get("toolUseResult"), dict) else {}
+                made, elsewhere = _finish(call, x, result, project, here)
+                if call[0].data["tool"] in ("TaskStop", "KillShell", "KillBash") and not x.get("is_error"):
+                    ended.setdefault(str(call[1].get("task_id") or call[1].get("shell_id")), at)
+                lasting += [(e, str(x.get("tool_use_id")), str(result.get("backgroundTaskId"))) for e in made if e.kind == "shell" and e.data["lasting"]]
                 events += made
                 outside += elsewhere
             if here and (text := _typed(d)) and d.get("uuid") not in seen_messages:
                 seen_messages.add(str(d.get("uuid")))
                 events.append(Event(at, "prompt", session, data={"text": text}))
         unfinished |= set(calls) if ours else set()
+    for e, call_id, task in lasting:
+        # Without a recorded end the command may still be running.
+        e.data["end"] = FOREVER if left_running(e.data["command"]) else ended.get(call_id) or ended.get(task) or FOREVER
     counts["calls without a recorded result"] = len(unfinished - finished)
     events.sort(key=lambda e: e.at)
     return Record(events, counts, outside)
@@ -277,7 +293,8 @@ def _finish(call: tuple[Event, dict, str], block: dict, result: dict, project: P
                 where = project.relative(os.path.expanduser(name), here)
                 if where and where != ".":
                     add("write", where, text=text, created=None, original=None, final=None, shell=True)
-        add("shell", "", command=rest, whole=command, diff=changes, near=not ours and not touches)
+        background = bool(given.get("run_in_background") or result.get("backgroundTaskId")) or left_running(rest)
+        add("shell", "", command=rest, whole=command, diff=changes, near=not ours and not touches, lasting=background)
     return ([e, *out] if ours else out), 0
 
 

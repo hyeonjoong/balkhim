@@ -66,7 +66,7 @@ Line origin. The recorded edits of each file are replayed in order, and the outc
 | own | nothing in the record says the AI wrote it |
 | unclear | the record cannot tell |
 
-A line that was moved keeps its label. If a script or another command that could have written the file ran between two known states, new lines are unclear, not yours. The same holds when such a command ran before the first recorded change of a file, except for lines that git shows to be older. Whether a command could have written a file is judged cautiously: only a fixed list of commands such as `cat`, `grep`, `git status` and `pytest` is taken to change no document.
+A line that was moved keeps its label. If a script or another command that could have written the file ran between two known states, new lines are unclear, not yours. The same holds when such a command ran before the first recorded change of a file, except for lines that git shows to be older. A command left running in the background counts until the record shows that it ended, and if no end is recorded, until now. Whether a command could have written a file is judged cautiously: only a fixed list of commands such as `cat`, `grep`, `git status` and `pytest` is taken to change no document.
 
 Kinds of work. Each kind has one rule, printed next to its evidence, for example "a document file that the agent created". A word in a message is only a hint, so it becomes a question to you and not a claim.
 
@@ -76,8 +76,9 @@ No statement says that a person checked the output. That is always a blank. Ever
 
 ## What was tested
 
-- 99 automated tests. Line origin is checked on invented histories whose answer was worked out by hand, and one statement is checked word for word.
+- 112 automated tests. Line origin is checked on invented histories whose answer was worked out by hand, and one statement is checked word for word.
 - One real run. In three short Claude Code sessions an agent created one file, edited another and appended a line with a script. The table gave the known answer: 5 AI lines and 1 unclear in the first file, 3 own, 1 edited and 1 AI in the second. After two changes by hand to the first file it said 4 AI and 3 unclear, because the script had run in between and the record cannot separate the two.
+- One real run of a background command (0.1.1). It added a line 25 seconds after the agent had written the file, and one more line was typed by hand. Version 0.1.0 called both lines own. Now both are unclear.
 - Not tested: whether statements drafted this way satisfy an editor or a reviewer.
 
 ## Limits
@@ -85,7 +86,8 @@ No statement says that a person checked the output. That is always a blank. Ever
 - Claude Code deletes session records after 30 days by default (`cleanupPeriodDays`). Sessions from Claude Desktop are kept by default ([documentation](https://code.claude.com/docs/en/claude-directory#cleaned-up-automatically)). Sessions can also run without being saved. What is gone cannot be described. balkhim prints the date of the oldest record. Run it while the work is fresh and keep the output.
 - It knows Claude Code only. A chat in a browser or another agent leaves no trace here, and neither does a session on another computer or in the cloud.
 - "Own" means that no recorded AI edit explains the line. Text you pasted from another AI looks the same.
-- A script left running in the background that writes a file after a later recorded edit is not noticed. Its lines can then appear as own.
+- A background command is recognized by the record, by a single `&` or by `nohup`, `setsid` or `disown`. A program that detaches itself in another way and writes later is not noticed, and its lines can appear as own.
+- A development server left running in the background with no recorded end makes later lines of your own unclear, because the record cannot show what it wrote.
 - If scripts often run in your project, many of your own lines will be unclear. A file that only a script wrote is not in the table.
 - Lines are a rough measure. They say nothing about who had the idea, and in a text with one line per paragraph a line is a whole paragraph.
 - Word, PDF and notebook files are listed when the record shows an edit, but their lines are not worked out.

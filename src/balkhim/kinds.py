@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 from .origin import FileOrigin
+from .shell import programs
 from .transcripts import Event
 
 DOCUMENT = set(".md .markdown .txt .tex .rst .org .adoc .typ .html .htm .rtf .qmd .bib".split())
@@ -21,7 +22,7 @@ SCHOLARLY = re.compile(
 )
 SCHOLARLY_TOOL = re.compile(r"pubmed|openalex|arxiv|biorxiv|medrxiv|consensus|semantic.?scholar|elicit|crossref|europepmc|scholar|search_(articles|papers|works|preprints|trials)", re.I)
 STATISTICS = re.compile(r"\b(import|from) (pandas|numpy|scipy|statsmodels|sklearn|polars|pingouin)\b|\blibrary\((tidyverse|dplyr|lme4|survival|ggplot2)\)|\bread_(csv|excel|parquet|spss)\b")
-RUNS_STATISTICS = re.compile(r"(^|[\s;&|])(Rscript|julia|stata|sas|jupyter|quarto)\s")
+RUNS_STATISTICS = {"Rscript", "julia", "stata", "sas", "jupyter", "quarto"}
 DATA_FILE = re.compile(r"\.(csv|tsv|xlsx|parquet|sav|dta|rds|feather)\b", re.I)
 PLOT = re.compile(r"\bsavefig\(|\bggsave\(|\bimport matplotlib|\bfrom matplotlib|\bimport (seaborn|plotly)|\bggplot\(")
 LANGUAGE = r"(ko|kr|en|ja|jp|zh|zh-cn|de|fr|es|korean|english)"
@@ -82,7 +83,7 @@ def find(events: list[Event], files: list[FileOrigin]) -> dict[str, Kind]:
     for f in files:
         s, mine = _suffix(f.path), touched[f.path]
         if s in DOCUMENT:
-            out["writing" if f.made_by_agent else "editing"].add(f.path, mine)
+            out["writing" if f.created_in_period else "editing"].add(f.path, mine)
         if s in CODE:
             out["code"].add(f.path, mine)
         if s in FIGURE:
@@ -104,11 +105,13 @@ def find(events: list[Event], files: list[FileOrigin]) -> dict[str, Kind]:
                 out["figures"].add(e.path, [e])
         elif e.kind == "shell":
             c = d["whole"]
-            if m := RUNS_STATISTICS.search(c):
-                out["analysis"].add(f"command: {m[2]}", [e])
-            elif re.search(r"\bpython[\d.]*\b", c) and (STATISTICS.search(c) or DATA_FILE.search(c)):
+            ran = programs(c)
+            python = any(re.fullmatch(r"python[\d.]*|py", x) for x in ran)
+            if statistics := sorted(ran & RUNS_STATISTICS):
+                out["analysis"].add(f"command: {statistics[0]}", [e])
+            elif python and (STATISTICS.search(c) or DATA_FILE.search(c)):
                 out["analysis"].add("command: python with a statistics package or a data file", [e])
-            if PLOT.search(c):
+            if (python or statistics) and PLOT.search(c):
                 out["figures"].add("command: draws a plot", [e])
         elif e.kind == "tool" and not d.get("failed"):
             name = d["tool"]

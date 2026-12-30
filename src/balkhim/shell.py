@@ -7,9 +7,9 @@ import re
 READ_ONLY = set(
     "cat head tail less more grep egrep fgrep rg ag ls ll tree wc diff cmp file stat du df pwd echo printf date which whoami type sleep true false test [ uniq cut tr nl column read "
     "jq find open pytest mypy pyright pip pip3 cd export set unset mkdir touch chmod ps kill pkill top lsof ping uname basename dirname realpath readlink "
-    "md5 shasum sha256sum pdfinfo for while if fi done esac wait exit : gh".split()
+    "md5 shasum sha256sum pdfinfo for fi done esac wait exit : gh".split()
 )
-PREFIX = set("sudo time nohup command env ( { do then else !".split())
+PREFIX = set("sudo time nohup command env ( { do then else if elif while until !".split())
 GIT_WRITES = set("checkout switch restore stash merge pull rebase reset apply am mv rm clean cherry-pick revert worktree submodule bisect subtree read-tree checkout-index".split())
 GH_WRITES = set("checkout clone download sync".split())
 _PATH = r"""(?:"[^"\n$`]+"|'[^'\n]+'|[^\s;&|<>$`"']+)"""
@@ -39,11 +39,39 @@ def heredocs(command: str) -> tuple[list[tuple[list[str], str, str]], str]:
     return found, rest + command[at:]
 
 
-def segments(command: str) -> list[str]:
-    """The single commands in a line. Quoted text is blanked unless it can run something itself."""
+def _bare(command: str) -> str:
+    """Quoted text is blanked unless it can run something itself."""
     command = re.sub(r"cat[ \t]*<<-?[ \t]*(['\"]?)(\w+)\1[ \t]*\n.*?^[ \t]*\2[ \t]*$", "true", command, flags=re.M | re.S)
-    command = re.sub(r"'[^']*'|\"[^\"$`]*\"", "Q", command)
+    return re.sub(r"'[^']*'|\"[^\"$`]*\"", "Q", command)
+
+
+def left_running(command: str) -> bool:
+    """Whether the command starts something that goes on after the shell returns."""
+    bare = _bare(command)
+    return bool(re.search(r"(?<![<>&|])&(?![>&])|\b(nohup|setsid|disown)\b", bare)) and not re.search(r"(^|[\s;&])wait\b", bare)
+
+
+def segments(command: str) -> list[str]:
+    """The single commands in a line."""
+    command = _bare(command)
     return [s.strip() for s in re.split(r"\|\||&&|\$\(|[|;\n`]|(?<![>&\d])&(?!>)", command) if s.strip()]
+
+
+def _name(word: str) -> str:
+    return re.split(r"[\\/]", word.strip("\"'()"))[-1]
+
+
+def _words(segment: str) -> list[str]:
+    w = segment.split()
+    while w and (re.fullmatch(r"\w+=\S*", w[0]) or w[0] in PREFIX):
+        w.pop(0)
+    return w
+
+
+def programs(command: str) -> set[str]:
+    """Names of what the command runs, with their unquoted arguments (uv run python). Commands that only read or manage files, such as grep, are left out."""
+    rows = [_words(s) for s in segments(command)]
+    return {_name(x) for w in rows if w and _name(w[0]) not in READ_ONLY | {"git", "brew", "rm", "cp", "mv", "ln"} for x in w}
 
 
 def may_write(command: str, name: str, strict: bool = True) -> bool:
@@ -56,12 +84,12 @@ def may_write(command: str, name: str, strict: bool = True) -> bool:
         if name in target or "$" in target:
             return True
     for s in segments(command):
-        w = s.split()
-        while w and (re.fullmatch(r"\w+=\S*", w[0]) or w[0] in PREFIX):
-            w.pop(0)
+        w = _words(s)
         if not w:
             continue
-        head = re.split(r"[\\/]", w[0].strip("\"'()"))[-1]
+        if w[0] == "." and len(w) > 1:  # runs a script in this shell
+            return True
+        head = _name(w[0])
         rest = " ".join(w[1:])
         if not re.search(r"\w|[:\[]", head):
             continue

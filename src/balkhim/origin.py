@@ -21,6 +21,7 @@ BIG = 5_000_000
 class FileOrigin:
     path: str
     made_by_agent: bool = False
+    created_in_period: bool = False  # made by the agent, and not before --since
     writes: int = 0  # whole-file writes inside the period
     edits: int = 0  # partial edits inside the period
     status: str = "present"  # present, gone, not text
@@ -39,7 +40,11 @@ class _Track:
     state: State = field(default_factory=State)
     since_command: int = 0  # commands before this index are already accounted for
     started: bool = False
+    known: datetime | None = None  # when the last known state was seen
     last: datetime | None = None  # the last recorded moment at which the file was changed or seen
+
+    def settle(self, commands: int) -> None:
+        self.since_command, self.known = commands, self.last
 
     def note(self, text: str) -> None:
         if text not in self.file.notes:
@@ -66,6 +71,7 @@ class Replay:
         self.folder, self.git, self.since, self.wanted = folder, git, since, wanted
         self.tracks: dict[str, _Track] = {}
         self.commands: list[Event] = []
+        self.lasting: list[tuple[int, Event]] = []  # commands that went on in the background, with their place in the list
 
     def stamp(self, e: Event) -> str:
         return EARLIER if self.since and e.at < self.since else AGENT
@@ -73,6 +79,9 @@ class Replay:
     def risky(self, t: _Track, until: datetime | None = None) -> datetime | None:
         """When the first command ran that may have written the file since the last known state, or None."""
         name = t.file.path.rsplit("/", 1)[-1]
+        for i, e in self.lasting:
+            if i < t.since_command and (t.known is None or e.data["end"] > t.known) and not (until and e.at > until) and may_write(e.data["command"], name):
+                return e.at
         for e in self.commands[t.since_command :]:
             if until and e.at > until:
                 break
@@ -81,7 +90,7 @@ class Replay:
                     return e.at
                 continue
             d = e.data["diff"]
-            if d and t.file.path not in d["partial"] and (d["complete"] or t.file.path in d["exact"]):
+            if d and not e.data["lasting"] and t.file.path not in d["partial"] and (d["complete"] or t.file.path in d["exact"]):
                 continue
             if (d and t.file.path in d["partial"]) or may_write(e.data["command"], name):
                 return e.at
@@ -109,25 +118,25 @@ class Replay:
                     x.origin = UNCLEAR
                 t.note("commits that name an AI touched this file before the first recorded change, so the older lines are unclear")
         elif created:
-            t.file.made_by_agent = True
+            t.file.made_by_agent, t.file.created_in_period = True, self.stamp(e) == AGENT
         elif old:
             see(t.state, old[0], clear=not old[1])
             t.note("the version before the first recorded change was taken from git")
         elif e.kind == "write" and created is None:
-            t.file.made_by_agent = True
+            t.file.made_by_agent, t.file.created_in_period = True, self.stamp(e) == AGENT
             t.note("written by a shell command; if an older version was replaced, lines kept from it count as the agent's")
         elif e.kind == "write":
             t.note("the version that was replaced is not in the record, so all its lines are unclear")
         elif command:
             return  # nothing is known yet, so that command still counts
-        t.since_command = len(self.commands)
+        t.settle(len(self.commands))
 
     def observe(self, t: _Track, text: str, until: datetime | None = None) -> None:
         if t.state.lines is not None and not t.state.pending and t.state.text == "".join(x + "\n" for x in text.replace("\r\n", "\n").removeprefix("\ufeff").removesuffix("\n").split("\n")):
-            t.since_command = len(self.commands)
+            t.settle(len(self.commands))
             return
         see(t.state, text, clear=not self.risky(t, until))
-        t.since_command = len(self.commands)
+        t.settle(len(self.commands))
 
     def run(self, events: list[Event]) -> list[FileOrigin]:
         for e in events:
@@ -138,10 +147,12 @@ class Replay:
                 for path in sorted((e.data["diff"] or {}).get("partial") or ()):
                     if self.wanted(path):
                         t = self.track(path)
+                        t.last = e.at
                         self.begin(t, e, None, False)
                         self.tally(t, e, False)
-                        t.last = e.at
                         t.note("a command changed this file and the record does not show the whole change")
+                if e.data["lasting"]:
+                    self.lasting.append((len(self.commands), e))
                 self.commands.append(e)
             elif e.kind == "tool" and e.data["tool"].startswith("mcp__"):
                 self.commands.append(e)
@@ -176,7 +187,7 @@ class Replay:
         if e.kind == "write":
             known = d["created"] is not False or t.state.lines is not None
             write(t.state, d["text"], self.stamp(e), known)
-            t.since_command = len(self.commands)
+            t.settle(len(self.commands))
             if d.get("final") is not None and d["final"] != d["text"]:
                 see(t.state, d["final"], clear=True)
             return

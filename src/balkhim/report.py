@@ -78,7 +78,7 @@ def build(folder: Path, store: Path, since: datetime | None = None, exclude: lis
     first = record.events[0].at if record.events else None
     without = {p for p in git.tracked if wanted(p)} - {f.path for f in files}
     ai_commits = without & {p for c in git.commits if c.names_ai for p in c.files}
-    writers = sum(may_write(e.data["command"], "", True) for e in events if e.kind == "shell" and not (e.data["diff"] and e.data["diff"]["complete"]))
+    writers = sum(may_write(e.data["command"], "", True) for e in events if e.kind == "shell" and (e.data["lasting"] or not (e.data["diff"] and e.data["diff"]["complete"])))
     earlier_ai = [c for c in git.commits if c.names_ai and first and c.at < first and any(wanted(p) for p in c.files)]
     out = {
         "balkhim": __version__,

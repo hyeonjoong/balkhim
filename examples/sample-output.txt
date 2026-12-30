@@ -53,7 +53,7 @@ General
 
 Claude Code (Anthropic, version 3.1.0) with Claude Opus 5.5 (claude-opus-5-5) and Claude Haiku 5.5 (claude-haiku-5-5) was used between 2026-11-03 and 2026-11-09 (2 sessions) for drafting documents, editing existing documents, writing and changing code, data analysis, literature search and making figures. Origin of the 15 non-blank lines now in the 3 text files that the record shows it created or changed: as the AI wrote them 9 (60%), edited by the AI 1 (7%), no AI edit in the record 3 (20%), could not be determined 2 (13%). This description is based on the session records of the tool, the oldest of which is from 2026-11-03, and actual use may be larger. The records do not show deleted or unsaved sessions, sessions started in other folders, sessions on other computers, or files written only by scripts. Shell commands that may have written files without a record of it: 1. [AUTHOR TO COMPLETE: who checked this output, how, and what was corrected] [AUTHOR TO COMPLETE: any other AI tool used, or none]
 
-Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5), Claude Haiku 5.5 (claude-haiku-5-5))를 2026-11-03부터 2026-11-09까지 2개 세션에서 다음 작업에 사용했다: 문서 초안 작성, 기존 문서 수정, 코드 작성과 수정, 데이터 분석, 문헌 검색, 그림 제작. AI가 만들거나 고친 기록이 있는 텍스트 파일 3개에 현재 남아 있는 15줄(빈 줄 제외)의 출처: AI가 쓴 그대로인 줄 9개(60%), 원래 있던 것을 AI가 고친 줄 1개(7%), AI가 쓰거나 고친 기록이 없는 줄 3개(20%), 출처를 판단할 수 없는 줄 2개(13%). 이 내용은 도구의 세션 기록에 근거하며, 가장 오래된 기록은 2026-11-03의 것이다. 실제 사용은 이보다 많을 수 있다. 삭제되었거나 저장되지 않은 세션, 다른 폴더에서 시작한 세션, 다른 컴퓨터의 세션, 스크립트로만 작성된 파일은 기록에 나타나지 않는다. 기록 없이 파일을 썼을 수 있는 셸 명령은 1개다. [저자 작성: 누가 어떻게 확인했고 무엇을 고쳤는지] [저자 작성: 그 밖에 쓴 AI 도구, 없으면 없음]
+Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5), Claude Haiku 5.5 (claude-haiku-5-5))를 2026년 11월 3일부터 2026년 11월 9일까지 2개 세션에서 문서 초안 작성, 기존 문서 수정, 코드 작성과 수정, 데이터 분석, 문헌 검색, 그림 제작에 사용하였다. AI가 작성하거나 수정한 기록이 있는 텍스트 파일 3개의 현재 내용 15줄(빈 줄 제외)을 출처별로 나누면 다음과 같다: AI가 작성한 그대로인 줄 9개(60%), 기존 내용을 AI가 수정한 줄 1개(7%), AI가 작성하거나 수정한 기록이 없는 줄 3개(20%), 출처를 판단할 수 없는 줄 2개(13%). 이 내용은 Claude Code의 세션 기록에 근거하며, 확인된 가장 오래된 기록은 2026년 11월 3일의 것이다. 실제 사용은 이보다 많을 수 있다. 삭제되었거나 저장되지 않은 세션, 다른 폴더에서 시작한 세션, 다른 컴퓨터의 세션, 스크립트로만 작성된 파일은 기록에 나타나지 않는다. 파일을 작성하였을 가능성이 있으나 그 내용이 기록되지 않은 셸 명령은 1개이다. [저자 작성: 확인한 사람, 확인 방법, 수정한 내용] [저자 작성: 그 밖에 사용한 AI 도구. 없으면 '없음']
 
 Following ICMJE
   Written to: ICMJE Recommendations (updated January 2026), sections II.A.4, IV.A.3.d and V.A, opened 2026-12-30, https://www.icmje.org/recommendations/browse/roles-and-responsibilities/defining-the-role-of-authors-and-contributors.html
@@ -62,16 +62,16 @@ Cover letter: Claude Code (Anthropic, version 3.1.0) with Claude Opus 5.5 (claud
 Acknowledgment section (writing assistance): Claude Code (Anthropic, version 3.1.0) with Claude Opus 5.5 (claude-opus-5-5) was used on 2026-11-03 (1 session) for drafting documents and editing existing documents. Actual use may be larger than the session records show. [AUTHOR TO COMPLETE: who checked this output, how, and what was corrected]
 Methods section (data collection, analysis, figures): Claude Code (Anthropic, version 3.1.0) with Claude Opus 5.5 (claude-opus-5-5) and Claude Haiku 5.5 (claude-haiku-5-5) was used between 2026-11-03 and 2026-11-09 (2 sessions) for writing and changing code, data analysis, literature search and making figures. Actual use may be larger than the session records show. [AUTHOR TO COMPLETE: the prompts, where applicable] [AUTHOR TO COMPLETE: who checked this output, how, and what was corrected]
 
-커버레터: Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5), Claude Haiku 5.5 (claude-haiku-5-5))를 2026-11-03부터 2026-11-09까지 2개 세션에서 다음 작업에 사용하였습니다: 문서 초안 작성, 기존 문서 수정, 코드 작성과 수정, 데이터 분석, 문헌 검색, 그림 제작. 이 내용은 도구의 세션 기록에 근거하며, 가장 오래된 기록은 2026-11-03의 것입니다. 실제 사용은 이보다 많을 수 있습니다. 삭제되었거나 저장되지 않은 세션, 다른 폴더에서 시작한 세션, 다른 컴퓨터의 세션, 스크립트로만 작성된 파일은 기록에 나타나지 않습니다. 기록 없이 파일을 썼을 수 있는 셸 명령은 1개입니다. [저자 작성: 누가 어떻게 확인했고 무엇을 고쳤는지] [저자 작성: 저자가 내용에 책임을 지는지] [저자 작성: 그 밖에 쓴 AI 도구, 없으면 없음]
-감사의 글(글쓰기 도움): Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5))를 2026-11-03에 1개 세션에서 다음 작업에 사용했다: 문서 초안 작성, 기존 문서 수정. 실제 사용은 세션 기록에 나타난 것보다 많을 수 있다. [저자 작성: 누가 어떻게 확인했고 무엇을 고쳤는지]
-연구방법(자료 수집, 분석, 그림): Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5), Claude Haiku 5.5 (claude-haiku-5-5))를 2026-11-03부터 2026-11-09까지 2개 세션에서 다음 작업에 사용했다: 코드 작성과 수정, 데이터 분석, 문헌 검색, 그림 제작. 실제 사용은 세션 기록에 나타난 것보다 많을 수 있다. [저자 작성: 해당하는 경우 프롬프트] [저자 작성: 누가 어떻게 확인했고 무엇을 고쳤는지]
+커버레터: Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5), Claude Haiku 5.5 (claude-haiku-5-5))를 2026년 11월 3일부터 2026년 11월 9일까지 2개 세션에서 문서 초안 작성, 기존 문서 수정, 코드 작성과 수정, 데이터 분석, 문헌 검색, 그림 제작에 사용하였습니다. 이 내용은 Claude Code의 세션 기록에 근거하며, 확인된 가장 오래된 기록은 2026년 11월 3일의 것입니다. 실제 사용은 이보다 많을 수 있습니다. 삭제되었거나 저장되지 않은 세션, 다른 폴더에서 시작한 세션, 다른 컴퓨터의 세션, 스크립트로만 작성된 파일은 기록에 나타나지 않습니다. 파일을 작성하였을 가능성이 있으나 그 내용이 기록되지 않은 셸 명령은 1개입니다. [저자 작성: 확인한 사람, 확인 방법, 수정한 내용] [저자 작성: 저자가 내용에 책임을 지는지] [저자 작성: 그 밖에 사용한 AI 도구. 없으면 '없음']
+감사의 글(원고 작성 지원): Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5))를 2026년 11월 3일에 1개 세션에서 문서 초안 작성, 기존 문서 수정에 사용하였다. 실제 사용은 세션 기록에 나타난 것보다 많을 수 있다. [저자 작성: 확인한 사람, 확인 방법, 수정한 내용]
+연구방법(자료 수집, 분석, 그림): Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5), Claude Haiku 5.5 (claude-haiku-5-5))를 2026년 11월 3일부터 2026년 11월 9일까지 2개 세션에서 코드 작성과 수정, 데이터 분석, 문헌 검색, 그림 제작에 사용하였다. 실제 사용은 세션 기록에 나타난 것보다 많을 수 있다. [저자 작성: 해당하는 경우 프롬프트] [저자 작성: 확인한 사람, 확인 방법, 수정한 내용]
 
 Short, for an acknowledgement
   Not written to any policy.
 
 Claude Code (Anthropic, version 3.1.0) with Claude Opus 5.5 (claude-opus-5-5) and Claude Haiku 5.5 (claude-haiku-5-5) was used between 2026-11-03 and 2026-11-09 (2 sessions) for drafting documents, editing existing documents, writing and changing code, data analysis, literature search and making figures. Actual use may be larger than the session records show. [AUTHOR TO COMPLETE: who checked this output, how, and what was corrected] [AUTHOR TO COMPLETE: any other AI tool used, or none]
 
-Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5), Claude Haiku 5.5 (claude-haiku-5-5))를 2026-11-03부터 2026-11-09까지 2개 세션에서 다음 작업에 사용했다: 문서 초안 작성, 기존 문서 수정, 코드 작성과 수정, 데이터 분석, 문헌 검색, 그림 제작. 실제 사용은 세션 기록에 나타난 것보다 많을 수 있다. [저자 작성: 누가 어떻게 확인했고 무엇을 고쳤는지] [저자 작성: 그 밖에 쓴 AI 도구, 없으면 없음]
+Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5), Claude Haiku 5.5 (claude-haiku-5-5))를 2026년 11월 3일부터 2026년 11월 9일까지 2개 세션에서 문서 초안 작성, 기존 문서 수정, 코드 작성과 수정, 데이터 분석, 문헌 검색, 그림 제작에 사용하였다. 실제 사용은 세션 기록에 나타난 것보다 많을 수 있다. [저자 작성: 확인한 사람, 확인 방법, 수정한 내용] [저자 작성: 그 밖에 사용한 AI 도구. 없으면 '없음']
 
 Pull request
   Written to: Linux kernel guidelines for tool-generated content, opened 2026-12-30, https://docs.kernel.org/process/generated-content.html
@@ -87,11 +87,11 @@ Other AI tools: [AUTHOR TO COMPLETE: any other AI tool used, or none]
 
 도구: Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5), Claude Haiku 5.5 (claude-haiku-5-5))
 용도: 문서 초안 작성, 기존 문서 수정, 코드 작성과 수정, 데이터 분석, 문헌 검색, 그림 제작
-영향을 받은 부분: AI가 만들거나 고친 기록이 있는 텍스트 파일 3개에 현재 남아 있는 15줄(빈 줄 제외)의 출처: AI가 쓴 그대로인 줄 9개(60%), 원래 있던 것을 AI가 고친 줄 1개(7%), AI가 쓰거나 고친 기록이 없는 줄 3개(20%), 출처를 판단할 수 없는 줄 2개(13%).
-기록으로 알 수 없는 것: 이 내용은 도구의 세션 기록에 근거하며, 가장 오래된 기록은 2026-11-03의 것이다. 실제 사용은 이보다 많을 수 있다. 삭제되었거나 저장되지 않은 세션, 다른 폴더에서 시작한 세션, 다른 컴퓨터의 세션, 스크립트로만 작성된 파일은 기록에 나타나지 않는다. 기록 없이 파일을 썼을 수 있는 셸 명령은 1개다.
+영향을 받은 부분: AI가 작성하거나 수정한 기록이 있는 텍스트 파일 3개의 현재 내용 15줄(빈 줄 제외)을 출처별로 나누면 다음과 같다: AI가 작성한 그대로인 줄 9개(60%), 기존 내용을 AI가 수정한 줄 1개(7%), AI가 작성하거나 수정한 기록이 없는 줄 3개(20%), 출처를 판단할 수 없는 줄 2개(13%).
+기록으로 알 수 없는 것: 이 내용은 Claude Code의 세션 기록에 근거하며, 확인된 가장 오래된 기록은 2026년 11월 3일의 것이다. 실제 사용은 이보다 많을 수 있다. 삭제되었거나 저장되지 않은 세션, 다른 폴더에서 시작한 세션, 다른 컴퓨터의 세션, 스크립트로만 작성된 파일은 기록에 나타나지 않는다. 파일을 작성하였을 가능성이 있으나 그 내용이 기록되지 않은 셸 명령은 1개이다.
 도구에 준 입력: [저자 작성: 프롬프트. 긴 세션이면 프롬프트와 도움받은 내용의 요약]
-시험: [저자 작성: 시험 방법]
-사람의 확인: [저자 작성: 누가 어떻게 확인했고 무엇을 고쳤는지]
-그 밖의 AI 도구: [저자 작성: 그 밖에 쓴 AI 도구, 없으면 없음]
+테스트: [저자 작성: 테스트 방법]
+사람의 확인: [저자 작성: 확인한 사람, 확인 방법, 수정한 내용]
+그 밖의 AI 도구: [저자 작성: 그 밖에 사용한 AI 도구. 없으면 '없음']
 
 Not checked, because the text was not opened: COPE position on authorship and AI tools; NIH notice NOT-OD-25-132; the policy of your journal, funder or employer.

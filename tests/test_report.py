@@ -67,9 +67,38 @@ def test_general_statement_word_for_word(paper):
         "[AUTHOR TO CONFIRM: was it also used for translation?] [AUTHOR TO COMPLETE: who checked this output, how, and what was corrected] [AUTHOR TO COMPLETE: any other AI tool used, or none]"
     )
     assert (
-        "현재 남아 있는 10줄(빈 줄 제외)의 출처: AI가 쓴 그대로인 줄 6개(60%), AI가 쓴 뒤 바뀐 줄 1개(10%), 원래 있던 것을 AI가 고친 줄 1개(10%), AI가 쓰거나 고친 기록이 없는 줄 2개(20%)."
+        "텍스트 파일 3개의 현재 내용 10줄(빈 줄 제외)을 출처별로 나누면 다음과 같다: "
+        "AI가 작성한 그대로인 줄 6개(60%), AI가 작성한 뒤 변경된 줄 1개(10%), 기존 내용을 AI가 수정한 줄 1개(10%), AI가 작성하거나 수정한 기록이 없는 줄 2개(20%)."
         in draft(d, "general", "ko")
     )
+    assert draft(d, "short", "ko") == (
+        "Claude Code(Anthropic, 버전 3.1.0, 모델 Claude Opus 5.5 (claude-opus-5-5), Claude Haiku 5.5 (claude-haiku-5-5))를 2026년 11월 3일부터 2026년 11월 5일까지 2개 세션에서 "
+        "문서 초안 작성, 기존 문서 수정, 코드 작성과 수정, 데이터 분석, 문헌 검색, 웹 검색, 그림 제작에 사용하였다. 실제 사용은 세션 기록에 나타난 것보다 많을 수 있다. "
+        "[저자 확인: 번역에도 사용하였는지] [저자 작성: 확인한 사람, 확인 방법, 수정한 내용] [저자 작성: 그 밖에 사용한 AI 도구. 없으면 '없음']"
+    )
+
+
+def test_a_command_that_only_mentions_a_program_is_not_analysis_or_a_figure(place):
+    project, store = place
+    s = Session(store, project)
+    s.write("a.md", "one agent line\n")
+    s.shell('git commit -m "add julia support"')
+    s.shell("grep -rn quarto .")
+    s.shell('grep -n "savefig(" fig.py')
+    assert [k["name"] for k in build(project, store)["kinds"]] == ["writing"]
+    s.shell("cd stats && Rscript fit.R")
+    s.shell("uv run python -c \"import numpy; plt.savefig('f.png')\"")
+    assert {k["name"]: k["count"] for k in build(project, store)["kinds"]} == {"writing": 1, "analysis": 2, "figures": 1}
+
+
+def test_document_created_before_the_period_was_edited_in_it(place):
+    project, store = place
+    s = Session(store, project)
+    s.write("a.md", "one agent line\n")
+    s.at += timedelta(days=5)
+    s.edit("a.md", "one", "1")
+    d = build(project, store, since=START + timedelta(days=2))
+    assert [k["name"] for k in d["kinds"]] == ["editing"] and "used on 2026-11-08 (1 session) for editing existing documents." in draft(d, "short", "en")
 
 
 @pytest.mark.parametrize("form", FORMS)
@@ -157,7 +186,7 @@ def test_since_after_everything_drafts_nothing(paper, capsys):
     assert main([str(project), "--transcripts", str(store), "--since", "2026-12-01"]) == 0
     text = capsys.readouterr().out
     assert "No AI use found in the records for this folder and period." in text
-    assert "That does not prove there was none." in text
+    assert text.count("That does not prove there was none.") == 1 and "[bracket]" not in text
 
 
 def test_an_existing_file_is_never_overwritten(paper, tmp_path, capsys):

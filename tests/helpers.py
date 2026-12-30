@@ -6,7 +6,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-START = datetime(2026, 11, 3, 10, 0, tzinfo=UTC)  # the same day in nearly every time zone
+START = datetime(2026, 11, 3, 12, 0).astimezone(UTC)  # noon in the local zone, because balkhim prints local days
 
 
 class Session:

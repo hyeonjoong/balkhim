@@ -1,5 +1,6 @@
 """Line origin on invented histories whose answer was worked out by hand."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -111,6 +112,52 @@ def test_change_after_a_script_ran_is_unclear_not_own(place):
     s.shell("python3 tidy.py")
     put(project / "a.md", "one agent line\ntwo agent line\nsomething the script or the person added\n")
     assert lines(project, store, "a.md") == {A: 2, U: 1}
+
+
+@pytest.mark.parametrize("told_by", ["queue-operation", "user"])
+def test_background_command_may_write_after_a_later_edit(place, told_by):
+    project, store = place
+    s = Session(store, project)
+    call = f"{s.name}-call-{s.n}"
+    s.call("Bash", {"command": "python3 slow.py", "run_in_background": True}, {"stdout": "", "backgroundTaskId": "b1"})
+    s.write("a.md", "one agent line\n")
+    late = "one agent line\nadded by the script or by the person\n"
+    put(project / "a.md", late)
+    assert lines(project, store, "a.md") == {A: 1, U: 1}
+    # the record shows that it ended, but only after the edit
+    done = f"<task-notification>\n<task-id>b1</task-id>\n<tool-use-id>{call}</tool-use-id>\n<status>completed</status>\n</task-notification>"
+    row = {"type": told_by, "sessionId": s.name, "timestamp": s.at.isoformat(), "content": done, "message": {"role": "user", "content": done}}
+    with s.file.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row) + "\n")
+    assert lines(project, store, "a.md") == {A: 1, U: 1}
+    # a state seen after its end clears it
+    s.at += timedelta(minutes=5)
+    s.edit("a.md", "one agent line", "one agent line, edited")
+    put(project / "a.md", (project / "a.md").read_text(encoding="utf-8") + "typed by hand at the very end\n")
+    assert lines(project, store, "a.md") == {A: 1, U: 1, OWN: 1}
+
+
+@pytest.mark.parametrize(
+    "command,unclear",
+    [("python3 slow.py &", True), ("nohup python3 slow.py > log.txt 2>&1 &", True), ("python3 slow.py & wait", False), ("python3 slow.py > log.txt 2>&1", False)],
+)
+def test_command_left_running_by_the_shell(place, command, unclear):
+    project, store = place
+    s = Session(store, project)
+    s.shell(command)
+    s.write("a.md", "one agent line\n")
+    put(project / "a.md", "one agent line\nadded later\n")
+    assert lines(project, store, "a.md") == {A: 1, U if unclear else OWN: 1}
+
+
+def test_stopped_background_command_is_not_blamed(place):
+    project, store = place
+    s = Session(store, project)
+    s.call("Bash", {"command": "npm run dev", "run_in_background": True}, {"stdout": "", "backgroundTaskId": "b1"})
+    s.call("TaskStop", {"task_id": "b1"}, {})
+    s.write("a.md", "one agent line\n")
+    put(project / "a.md", "one agent line\ntyped by hand\n")
+    assert lines(project, store, "a.md") == {A: 1, OWN: 1}
 
 
 def test_script_after_the_last_save_is_not_blamed(place):
@@ -258,6 +305,10 @@ def test_git_gives_the_version_before_the_first_edit(place):
         ("git checkout -- .", True),
         ("ruff format .", True),
         ("make all", True),
+        (". ./build.sh", True),
+        ("if python3 build.py; then echo ok; fi", True),
+        ("while python3 step.py; do sleep 1; done", True),
+        ("if [ -f a.md ]; then cat a.md; fi", False),
         ("find . -name '*.md' -exec touch {} +", True),
         ("echo hi > other.txt", False),
         ('echo hi > "$OUT"', True),
